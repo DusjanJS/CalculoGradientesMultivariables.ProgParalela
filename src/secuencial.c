@@ -17,6 +17,18 @@ double evaluarMonomio(Monomio m, double punto[]) {
     return resultado;
 }
 
+Monomio derivarMonomio(Monomio m, int variable) {
+
+    if (m.exponentes[variable] == 0) {
+        m.coeficiente = 0;
+    } else {
+        m.coeficiente = m.coeficiente * m.exponentes[variable];
+        m.exponentes[variable]--;
+    }
+
+    return m;
+}
+
 int main() {
 
     Monomio m;
@@ -29,9 +41,18 @@ int main() {
 
     double punto[3] = {1, 2, 3};
 
-    double resultado = evaluarMonomio(m, punto);
+    Monomio derivada = derivarMonomio(m, 0);
 
-    printf("Resultado del monomio: %.2f\n", resultado);
+    double resultado = evaluarMonomio(derivada, punto);
+
+    printf("Coeficiente de la derivada: %.2f\n", derivada.coeficiente);
+
+    for (int i = 0; i < 3; i++) {
+        printf("Exponente de variable %d: %d\n",
+               i + 1, derivada.exponentes[i]);
+    }
+
+    printf("Resultado de la derivada: %.2f\n", resultado);
 
     return 0;
 }
