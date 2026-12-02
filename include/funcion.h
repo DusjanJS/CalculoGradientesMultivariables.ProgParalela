@@ -1,5 +1,6 @@
 #ifndef FUNCION_H
 #define FUNCION_H
+#include <stdint.h>
 
 typedef struct{
     double coeficiente; 
@@ -14,6 +15,7 @@ typedef struct{
 
 int crearFuncion(Funcion *f, int numVariables, int numMonomios);
 void liberarFuncion(Funcion *f);
+int leerFuncion(FILE *entrada, Funcion *f, double **punto);
 
 #endif
 

@@ -1,7 +1,8 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include "funcion.h"
 
-int main() {
+int probarMemoria(void){
 
     Funcion f = {0};
 
@@ -21,4 +22,80 @@ int main() {
     printf("Monomios: %d\n", f.numMonomios);
 
     return 0;
+}
+
+int probarLectura(FILE *entrada) {
+
+    Funcion f = {0};
+    double *punto = NULL;
+
+    if (leerFuncion(entrada, &f, &punto) == 0) {
+        printf("Error al leer la funcion.\n");
+        return 1;
+    }
+
+    printf("\nFuncion leida correctamente.\n");
+    printf("Variables: %d\n", f.numVariables);
+    printf("Monomios: %d\n", f.numMonomios);
+
+    for (int i = 0; i < f.numMonomios; i++) {
+
+        printf("\nMonomio %d:\n", i + 1);
+        printf("Coeficiente: %g\n", f.monomios[i].coeficiente);
+
+        printf("Exponentes: ");
+
+        for (int j = 0; j < f.numVariables; j++) {
+            printf("%d ", f.monomios[i].exponentes[j]);
+        }
+
+        printf("\n");
+    }
+
+    printf("\nPunto de evaluacion: ");
+
+    for (int i = 0; i < f.numVariables; i++) {
+        printf("%g ", punto[i]);
+    }
+
+    printf("\n");
+
+    free(punto);
+    liberarFuncion(&f);
+
+    return 0;
+}
+
+int main(int argc, char *argv[]) {
+
+    FILE *entrada = stdin;
+
+    if (argc > 1) {
+
+        entrada = fopen(argv[1], "r");
+
+        if (entrada == NULL) {
+            printf("Error al abrir el fichero.\n");
+            return 1;
+        }
+    }
+
+    if (probarMemoria() != 0) {
+        if (entrada != stdin) {
+            fclose(entrada);
+        }
+        return 1;
+    }
+
+    if (entrada == stdin) {
+        printf("\nIntroduce los datos de la funcion:\n");
+    }
+
+    int resultado = probarLectura(entrada);
+
+    if (entrada != stdin) {
+        fclose(entrada);
+    }
+
+    return resultado;
 }

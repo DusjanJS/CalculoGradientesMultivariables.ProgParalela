@@ -1,11 +1,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "funcion.h"
+#include <math.h>
 
 int crearFuncion(Funcion *f, int numVariables, int numMonomios){
     if(f == NULL || numVariables <= 0 || numMonomios <= 0)
         return 0; 
-    f->numVariables = numVariables;
+    f->numVariables = numVariables; 
     f->numMonomios = numMonomios;
     f->monomios = calloc(numMonomios, sizeof(Monomio));
     if (f->monomios == NULL) {
@@ -39,4 +40,50 @@ void liberarFuncion(Funcion *f){
     f->numVariables = 0;
     f->numMonomios = 0;
 }
+
+int leerFuncion(FILE *entrada, Funcion *f, double **punto){
+    if(entrada == NULL || f == NULL || punto == NULL){
+        return 0; 
+    }
+    int numVariables; 
+    int numMonomios; 
+    if(fscanf(entrada, "%d %d", &numVariables, &numMonomios) != 2){
+        return 0; 
+    }
+    if(crearFuncion(f, numVariables, numMonomios) == 0){
+        return 0; 
+    }
+    for(int i = 0; i < f->numMonomios; i++){
+        if(fscanf(entrada, "%lf", &f->monomios[i].coeficiente) != 1 ||
+    !isfinite(f->monomios[i].coeficiente)){
+        liberarFuncion(f);
+        return 0; 
+        }
+        for(int j = 0; j < f->numVariables; j++){
+            if(fscanf(entrada, "%d", &f->monomios[i].exponentes[j]) != 1
+            || f->monomios[i].exponentes[j] < 0){
+                liberarFuncion(f);
+                return 0; 
+            }
+        }
+    }
+    *punto = calloc(f->numVariables, sizeof(double));
+
+    if(*punto == NULL){
+        liberarFuncion(f);
+        return 0; 
+    }
+    for(int i=0; i < f->numVariables; i++){
+        if(fscanf(entrada, "%lf", &(*punto)[i]) != 1 || !isfinite((*punto)[i])){
+            free(*punto);
+            *punto = NULL;
+            liberarFuncion(f);
+
+            return 0; 
+        }
+    }
+    return 1;
+}
+
+
 
