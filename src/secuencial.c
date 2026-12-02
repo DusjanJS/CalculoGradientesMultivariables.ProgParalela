@@ -29,30 +29,40 @@ Monomio derivarMonomio(Monomio m, int variable) {
     return m;
 }
 
+double derivadaParcial(Monomio funcion[], int numMonomios,
+                       int variable, double punto[]) {
+
+    double resultado = 0;
+
+    for (int i = 0; i < numMonomios; i++) {
+
+        Monomio derivada = derivarMonomio(funcion[i], variable);
+
+        resultado = resultado + evaluarMonomio(derivada, punto);
+    }
+
+    return resultado;
+}
+
 int main() {
 
-    Monomio m;
-
-    m.coeficiente = 3;
-
-    m.exponentes[0] = 1;
-    m.exponentes[1] = 1;
-    m.exponentes[2] = 0;
+    Monomio funcion[4] = {
+        {3, {1, 1, 0}},
+        {4, {0, 1, 1}},
+        {2, {1, 0, 0}},
+        {5, {0, 0, 0}}
+    };
 
     double punto[3] = {1, 2, 3};
 
-    Monomio derivada = derivarMonomio(m, 0);
+    int numMonomios = 4;
+    int variable = 0;
 
-    double resultado = evaluarMonomio(derivada, punto);
+    double resultado = derivadaParcial(funcion, numMonomios,
+                                      variable, punto);
 
-    printf("Coeficiente de la derivada: %.2f\n", derivada.coeficiente);
-
-    for (int i = 0; i < 3; i++) {
-        printf("Exponente de variable %d: %d\n",
-               i + 1, derivada.exponentes[i]);
-    }
-
-    printf("Resultado de la derivada: %.2f\n", resultado);
+    printf("Derivada parcial de la variable %d: %.2f\n",
+           variable + 1, resultado);
 
     return 0;
 }
