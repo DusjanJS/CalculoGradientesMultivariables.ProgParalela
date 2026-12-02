@@ -44,6 +44,17 @@ double derivadaParcial(Monomio funcion[], int numMonomios,
     return resultado;
 }
 
+void calcularGradiente(Monomio funcion[], int numMonomios,
+                       int numVariables, double punto[],
+                       double gradiente[]) {
+
+    for (int i = 0; i < numVariables; i++) {
+
+        gradiente[i] = derivadaParcial(funcion, numMonomios,
+                                      i, punto);
+    }
+}
+
 int main() {
 
     Monomio funcion[4] = {
@@ -54,15 +65,26 @@ int main() {
     };
 
     double punto[3] = {1, 2, 3};
+    double gradiente[3];
 
     int numMonomios = 4;
-    int variable = 0;
+    int numVariables = 3;
 
-    double resultado = derivadaParcial(funcion, numMonomios,
-                                      variable, punto);
+    calcularGradiente(funcion, numMonomios, numVariables,
+                      punto, gradiente);
 
-    printf("Derivada parcial de la variable %d: %.2f\n",
-           variable + 1, resultado);
+    printf("Gradiente: (");
+
+    for (int i = 0; i < numVariables; i++) {
+
+        printf("%.2f", gradiente[i]);
+
+        if (i < numVariables - 1) {
+            printf(", ");
+        }
+    }
+
+    printf(")\n");
 
     return 0;
 }
