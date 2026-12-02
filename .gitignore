@@ -1,0 +1,28 @@
+# Archivos compilados
+*.exe
+*.o
+*.obj
+*.out
+*.bin
+*.ptx
+*.cubin
+
+# Directorios de compilacion
+build/
+bin/
+
+# Configuracion local
+.vscode/
+
+# Archivos temporales
+*.tmp
+*.log
+
+# Credenciales
+.env
+*.pem
+*.key
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
