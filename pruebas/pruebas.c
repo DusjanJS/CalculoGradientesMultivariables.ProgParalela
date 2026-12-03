@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "funcion.h"
+#include "gradiente.h"
 
 int probarMemoria(void){
 
@@ -59,9 +60,48 @@ int probarLectura(FILE *entrada) {
     }
 
     printf("\n");
-
+    printf("\nExpresion matematica: ");
+    mostrarFuncion(&f);
     free(punto);
     liberarFuncion(&f);
+
+    return 0;
+}
+
+int probarDerivacion(void) {
+
+    Funcion original = {0};
+    Funcion derivada = {0};
+
+    if (crearFuncion(&original, 3, 1) == 0) {
+        return 1;
+    }
+
+    if (crearFuncion(&derivada, 3, 1) == 0) {
+        liberarFuncion(&original);
+        return 1;
+    }
+
+    original.monomios[0].coeficiente = 5;
+    original.monomios[0].exponentes[0] = 3;
+    original.monomios[0].exponentes[1] = 2;
+    original.monomios[0].exponentes[2] = 4;
+
+    printf("\nFuncion original: ");
+    mostrarFuncion(&original);
+
+    for (int i = 0; i < original.numVariables; i++) {
+
+        derivarMonomio(&original.monomios[0],
+                      &derivada.monomios[0],
+                      original.numVariables, i);
+
+        printf("Derivada respecto a x%d: ", i + 1);
+        mostrarFuncion(&derivada);
+    }
+
+    liberarFuncion(&original);
+    liberarFuncion(&derivada);
 
     return 0;
 }
