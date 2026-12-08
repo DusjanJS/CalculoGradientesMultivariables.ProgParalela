@@ -62,11 +62,34 @@ int probarLectura(FILE *entrada) {
     printf("\n");
     printf("\nExpresion matematica: ");
     mostrarFuncion(&f);
+    Funcion *gradiente = NULL;
+
+    if(calcularGradiente(&f, &gradiente) == 0) {
+        printf("Error al calcular el gradiente. \n");
+
+        free(punto);
+        liberarFuncion(&f);
+
+        return 1;
+    }
+
+    printf("\nGradiente analitico: \n");
+
+    for(int i = 0; i<f.numVariables; i++){
+
+        printf("Derivada respecto a x%d: ", i + 1);
+
+        mostrarFuncion(&gradiente[i]);
+    }
+
+    liberarGradiente(gradiente, f.numVariables);
+    gradiente = NULL;
+
     free(punto);
     liberarFuncion(&f);
 
     return 0;
-}
+    }
 
 int probarDerivacion(void) {
 
