@@ -4,7 +4,7 @@
 #include <math.h>
 
 int crearFuncion(Funcion *f, int numVariables, int numMonomios){
-    if(numVariables <= 0 || numMonomios <= 0)
+    if(f == NULL || numVariables <= 0 || numMonomios <= 0)
         return 0; 
     
     f->numVariables = numVariables; 

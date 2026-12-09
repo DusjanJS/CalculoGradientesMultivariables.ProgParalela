@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "gradiente.h"
+#include <math.h> 
 
 void derivarMonomio(const Monomio *original, Monomio *derivado, int numVariables, int variable){
     int exponente = original->exponentes[variable];
@@ -73,3 +74,49 @@ void liberarGradiente(Funcion *gradiente, int numVariables){
 
     free(gradiente);
 }
+
+double evaluarMonomio(const Monomio *m, int numVariables, const double *punto) {
+
+    if (m->coeficiente == 0) {
+        return 0.0; 
+    }
+
+    double resultado = m->coeficiente; 
+
+    for (int i=0; i < numVariables; i++) {
+        int exponente = m->exponentes[i]; 
+        if (exponente > 0) {
+            resultado *= pow(punto[i], exponente);
+        }
+    }
+
+    return resultado;     
+}
+
+double evaluarFuncion(const Funcion *f, const double *punto) {
+
+    double resultado = 0.0;
+
+    for (int i=0; i < f->numMonomios; i++) {
+        resultado += evaluarMonomio(&f->monomios[i], f->numVariables, punto);
+    }
+    return resultado; 
+}
+
+int evaluarGradiente(const Funcion *gradiente, int numVariables, const double *punto, double **resultado) {
+    if (gradiente == NULL || punto == NULL || resultado == NULL || numVariables <= 0) {
+        return 0; 
+    }
+    *resultado = calloc(numVariables, sizeof(double));
+
+    if (resultado == NULL)
+    return 0; 
+
+    for (int i = 0; i < numVariables; i++) {
+        (*resultado)[i] = evaluarFuncion(&gradiente[i], punto);
+    }
+    return 1; 
+}
+
+
+

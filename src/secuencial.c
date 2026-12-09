@@ -1,169 +1,119 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
+#include <omp.h>
+#include "funcion.h"
+#include "gradiente.h"
 
-typedef struct {
-    double coeficiente;
-    int *exponentes;
-} Monomio;
+int main(int argc, char *argv[]) {
 
-double evaluarDerivadaMonomio(Monomio m, int variable,
-                              int numVariables, double punto[]) {
+    Funcion f = {0};
 
-    int exponente = m.exponentes[variable];
+    double *punto = NULL;
+    Funcion *gradiente = NULL;
+    double *resultado = NULL;
 
-    if (exponente == 0 || m.coeficiente == 0) {
-        return 0;
-    }
+    FILE *entrada = stdin;
 
-    double resultado = m.coeficiente * exponente;
-
-    for (int i = 0; i < numVariables; i++) {
-
-        int potencia = m.exponentes[i];
-
-        if (i == variable) {
-            potencia--;
-        }
-
-        if (potencia != 0) {
-            resultado = resultado * pow(punto[i], potencia);
-        }
-    }
-
-    return resultado;
-}
-
-double derivadaParcial(Monomio funcion[], int numMonomios,
-                       int numVariables, int variable, double punto[]) {
-
-    double resultado = 0;
-
-    for (int i = 0; i < numMonomios; i++) {
-
-        resultado += evaluarDerivadaMonomio(funcion[i], variable,
-                                           numVariables, punto);
-    }
-
-    return resultado;
-}
-
-void calcularGradiente(Monomio funcion[], int numMonomios,
-                       int numVariables, double punto[],
-                       double gradiente[]) {
-
-    for (int i = 0; i < numVariables; i++) {
-
-        gradiente[i] = derivadaParcial(funcion, numMonomios,
-                                      numVariables, i, punto);
-    }
-}
-
-void liberarFuncion(Monomio funcion[], int numMonomios) {
-
-    if (funcion != NULL) {
-
-        for (int i = 0; i < numMonomios; i++) {
-            free(funcion[i].exponentes);
-        }
-
-        free(funcion);
-    }
-}
-
-int leerDatos(Monomio funcion[], int numMonomios,
-              int numVariables, double punto[]) {
-
-    for (int i = 0; i < numMonomios; i++) {
-
-        funcion[i].exponentes = calloc(numVariables, sizeof(int));
-
-        if (funcion[i].exponentes == NULL) {
-            return 0;
-        }
-
-        printf("Coeficiente del monomio %d: ", i + 1);
-
-        if (scanf("%lf", &funcion[i].coeficiente) != 1 ||
-            !isfinite(funcion[i].coeficiente)) {
-            return 0;
-        }
-
-        printf("Exponentes del monomio %d: ", i + 1);
-
-        for (int j = 0; j < numVariables; j++) {
-
-            if (scanf("%d", &funcion[i].exponentes[j]) != 1 ||
-                funcion[i].exponentes[j] < 0) {
-                return 0;
-            }
-        }
-    }
-
-    printf("Valores del punto: ");
-
-    for (int i = 0; i < numVariables; i++) {
-
-        if (scanf("%lf", &punto[i]) != 1 ||
-            !isfinite(punto[i])) {
-            return 0;
-        }
-    }
-
-    return 1;
-}
-
-int main() {
-
-    int numVariables, numMonomios;
-
-    printf("Numero de variables: ");
-
-    if (scanf("%d", &numVariables) != 1 || numVariables <= 0) {
+    if (argc > 2) {
+        fprintf(stderr, "Uso: %s [fichero]\n", argv[0]);
         return 1;
     }
 
-    printf("Numero de monomios: ");
+    if (argc == 2) {
+        entrada = fopen(argv[1], "r");
 
-    if (scanf("%d", &numMonomios) != 1 || numMonomios <= 0) {
+        if (entrada == NULL) {
+            perror("Error al abrir el fichero");
+            return 1;
+        }
+
+    } else {
+
+        printf("Introduce variables, monomios, coeficientes, exponentes y punto:\n");
+    }
+
+    int lecturaCorrecta = leerFuncion(entrada, &f, &punto);
+
+    if (entrada != stdin) {
+        fclose(entrada);
+    }
+
+    if (lecturaCorrecta == 0) {
+        fprintf(stderr, "Error al leer la funcion.\n");
         return 1;
     }
 
-    Monomio *funcion = calloc(numMonomios, sizeof(Monomio));
-    double *punto = calloc(numVariables, sizeof(double));
-    double *gradiente = calloc(numVariables, sizeof(double));
+    double inicio = omp_get_wtime();
 
-    if (funcion == NULL || punto == NULL || gradiente == NULL ||
-        !leerDatos(funcion, numMonomios, numVariables, punto)) {
+    if (calcularGradiente(&f, &gradiente) == 0) {
 
-        printf("Error de memoria o datos incorrectos.\n");
-
-        liberarFuncion(funcion, numMonomios);
+        fprintf(stderr, "Error al calcular el gradiente.\n");
         free(punto);
-        free(gradiente);
+        liberarFuncion(&f);
 
         return 1;
     }
 
-    calcularGradiente(funcion, numMonomios, numVariables,
-                      punto, gradiente);
+    double finDerivacion = omp_get_wtime();
 
-    printf("Gradiente: (");
+    if (evaluarGradiente(gradiente, f.numVariables, punto, &resultado) == 0) {
 
-    for (int i = 0; i < numVariables; i++) {
+        fprintf(stderr, "Error al evaluar el gradiente.\n");
 
-        printf("%.2f", gradiente[i]);
+        liberarGradiente(gradiente, f.numVariables);
+        free(punto);
+        liberarFuncion(&f);
 
-        if (i < numVariables - 1) {
+        return 1;
+    }
+
+    double fin = omp_get_wtime();
+
+    printf("\nFuncion original: ");
+    mostrarFuncion(&f);
+
+    printf("\nPunto de evaluacion: (");
+
+    for (int i = 0; i < f.numVariables; i++) {
+        printf("%.15g", punto[i]);
+
+        if (i < f.numVariables - 1) {
             printf(", ");
         }
     }
-
     printf(")\n");
 
-    liberarFuncion(funcion, numMonomios);
+    printf("\nGradiente analitico:\n");
+
+    for (int i = 0; i < f.numVariables; i++) {
+        printf("Derivada respecto a x%d: ", i + 1);
+        mostrarFuncion(&gradiente[i]);
+    }
+
+    printf("\nGradiente numerico: (");
+
+    for (int i = 0; i < f.numVariables; i++) {
+        printf("%.15g", resultado[i]);
+
+        if (i < f.numVariables - 1) {
+            printf(", ");
+        }
+    }
+    printf(")\n");
+
+    printf("\nTiempo de derivacion: %.9f s\n",
+           finDerivacion - inicio);
+
+    printf("Tiempo de evaluacion: %.9f s\n",
+           fin - finDerivacion);
+
+    printf("Tiempo total de calculo: %.9f s\n",
+           fin - inicio);
+
+    free(resultado);
+    liberarGradiente(gradiente, f.numVariables);
     free(punto);
-    free(gradiente);
+    liberarFuncion(&f);
 
     return 0;
 }
