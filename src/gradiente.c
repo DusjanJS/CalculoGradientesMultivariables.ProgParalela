@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include "gradiente.h"
 #include <math.h> 
+#define MAX_POTENCIA_TABLA 16
 
 void derivarMonomio(const Monomio *original, Monomio *derivado, int numVariables, int variable){
     int exponente = original->exponentes[variable];
@@ -71,46 +72,88 @@ void liberarGradiente(Funcion *gradiente, int numVariables){
     free(gradiente);
 }
 
-double evaluarMonomio(const Monomio *m, int numVariables, const double *punto) {
+double *crearTablaPotencias(const double *punto, int numVariables) {
+    if (punto == NULL || numVariables <= 0)
+        return NULL;
 
+    int columnas = MAX_POTENCIA_TABLA + 1;
+
+    double *potencias = calloc(numVariables, columnas * sizeof(double));
+
+    if (potencias == NULL)
+        return NULL;
+
+    for (int i = 0; i < numVariables; i++) {
+        size_t fila = (size_t)i * columnas;
+
+        potencias[fila] = 1.0;
+
+        for (int j = 1; j <= MAX_POTENCIA_TABLA; j++)
+            potencias[fila + j] = pow(punto[i], j);
+    }
+
+    return potencias;
+}
+
+static double evaluarMonomioConTabla(const Monomio *m, int numVariables, const double *punto, const double *potencias) {
     if (m->coeficiente == 0)
-        return 0.0; 
+        return 0.0;
 
-    double resultado = m->coeficiente; 
+    double resultado = m->coeficiente;
+    int columnas = MAX_POTENCIA_TABLA + 1;
 
-    for (int i=0; i < numVariables; i++) {
-        int exponente = m->exponentes[i]; 
-        if (exponente > 0) 
+    for (int i = 0; i < numVariables; i++) {
+        int exponente = m->exponentes[i];
+
+        if (exponente == 0)
+            continue;
+
+        if (potencias != NULL && exponente <= MAX_POTENCIA_TABLA)
+            resultado *= potencias[(size_t)i * columnas + exponente];
+        else
             resultado *= pow(punto[i], exponente);
     }
 
-    return resultado;     
+    return resultado;
+}
+
+double evaluarMonomio(const Monomio *m, int numVariables, const double *punto) {
+    return evaluarMonomioConTabla(m, numVariables, punto, NULL);
+}
+
+double evaluarFuncionConTabla(const Funcion *f, const double *punto,
+                              const double *potencias) {
+    double resultado = 0.0;
+
+    for (int i = 0; i < f->numMonomios; i++)
+        resultado += evaluarMonomioConTabla(&f->monomios[i],
+                     f->numVariables, punto, potencias);
+
+    return resultado;
 }
 
 double evaluarFuncion(const Funcion *f, const double *punto) {
-
-    double resultado = 0.0;
-
-    for (int i=0; i < f->numMonomios; i++) 
-        resultado += evaluarMonomio(&f->monomios[i], f->numVariables, punto);
-    
-    return resultado; 
+    return evaluarFuncionConTabla(f, punto, NULL);
 }
 
-int evaluarGradiente(const Funcion *gradiente, int numVariables, const double *punto, double **resultado) {
-    if (gradiente == NULL || punto == NULL || resultado == NULL || numVariables <= 0) 
-        return 0; 
-    
+int evaluarGradiente(const Funcion *gradiente, int numVariables,
+                     const double *punto, double **resultado) {
+    if (gradiente == NULL || punto == NULL ||
+        resultado == NULL || numVariables <= 0)
+        return 0;
+
     *resultado = calloc(numVariables, sizeof(double));
 
-    if (resultado == NULL)
-    return 0; 
+    if (*resultado == NULL)
+        return 0;
 
-    for (int i = 0; i < numVariables; i++) 
-        (*resultado)[i] = evaluarFuncion(&gradiente[i], punto);
+    double *potencias = crearTablaPotencias(punto, numVariables);
 
-    return 1; 
+    for (int i = 0; i < numVariables; i++)
+        (*resultado)[i] = evaluarFuncionConTabla(&gradiente[i],
+                                                punto, potencias);
+
+    free(potencias);
+
+    return 1;
 }
-
-
-
