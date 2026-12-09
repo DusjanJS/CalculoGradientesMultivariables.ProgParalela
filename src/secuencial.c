@@ -3,6 +3,7 @@
 #include <omp.h>
 #include "funcion.h"
 #include "gradiente.h"
+#include <string.h>
 
 int main(int argc, char *argv[]) {
 
@@ -13,13 +14,18 @@ int main(int argc, char *argv[]) {
     double *resultado = NULL;
 
     FILE *entrada = stdin;
+    int rendimiento = 0;
 
-    if (argc > 2) {
-        fprintf(stderr, "Uso: %s [fichero]\n", argv[0]);
-        return 1;
+    if (argc == 3 && strcmp(argv[2], "--rendimiento") == 0) {
+    rendimiento = 1;
+
+    } else if (argc > 2) {
+        fprintf(stderr, "Uso: %s [fichero] [--rendimiento]\n", argv[0]);
+
+    return 1;
     }
 
-    if (argc == 2) {
+    if (argc >= 2) {
         entrada = fopen(argv[1], "r");
 
         if (entrada == NULL) {
@@ -34,9 +40,8 @@ int main(int argc, char *argv[]) {
 
     int lecturaCorrecta = leerFuncion(entrada, &f, &punto);
 
-    if (entrada != stdin) {
+    if (entrada != stdin) 
         fclose(entrada);
-    }
 
     if (lecturaCorrecta == 0) {
         fprintf(stderr, "Error al leer la funcion.\n");
@@ -69,10 +74,13 @@ int main(int argc, char *argv[]) {
 
     double fin = omp_get_wtime();
 
-    printf("\nFuncion original: ");
-    mostrarFuncion(&f);
+    printf("\nVariables: %d\n", f.numVariables);
+    printf("Monomios: %d\n", f.numMonomios);
 
-    printf("\nPunto de evaluacion: (");
+    if (rendimiento == 0) {
+        printf("\nFuncion original: ");
+        mostrarFuncion(&f);
+        printf("\nPunto de evaluacion: (");
 
     for (int i = 0; i < f.numVariables; i++) {
         printf("%.15g", punto[i]);
@@ -81,26 +89,27 @@ int main(int argc, char *argv[]) {
             printf(", ");
         }
     }
-    printf(")\n");
 
+    printf(")\n");
     printf("\nGradiente analitico:\n");
 
     for (int i = 0; i < f.numVariables; i++) {
         printf("Derivada respecto a x%d: ", i + 1);
         mostrarFuncion(&gradiente[i]);
     }
+}
 
     printf("\nGradiente numerico: (");
 
     for (int i = 0; i < f.numVariables; i++) {
         printf("%.15g", resultado[i]);
 
-        if (i < f.numVariables - 1) {
+        if (i < f.numVariables - 1)
             printf(", ");
-        }
     }
-    printf(")\n");
 
+    printf(")\n");
+    
     printf("\nTiempo de derivacion: %.9f s\n",
            finDerivacion - inicio);
 

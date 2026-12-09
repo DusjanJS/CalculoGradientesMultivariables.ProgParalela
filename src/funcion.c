@@ -28,15 +28,15 @@ int crearFuncion(Funcion *f, int numVariables, int numMonomios){
 }
 
 void liberarFuncion(Funcion *f){
-    if(f == NULL){
+    if(f == NULL)
         return;
-    }
+
     if(f->monomios != NULL){
-        for(int i =0; i < f->numMonomios; i++){
+        for(int i =0; i < f->numMonomios; i++)
             free(f->monomios[i].exponentes);
-    }
         free(f->monomios);
     }
+
     f->monomios = NULL;
     f->numVariables = 0;
     f->numMonomios = 0;
@@ -46,14 +46,13 @@ int leerFuncion(FILE *entrada, Funcion *f, double **punto){
     if(entrada == NULL || f == NULL || punto == NULL)
         return 0; 
     
-    int numVariables; 
-    int numMonomios; 
+    int numVariables, numMonomios; 
+
     if(fscanf(entrada, "%d %d", &numVariables, &numMonomios) != 2)
         return 0; 
     
-    if(crearFuncion(f, numVariables, numMonomios) == 0){
+    if(!crearFuncion(f, numVariables, numMonomios))
         return 0; 
-    }
     
     for(int i = 0; i < f->numMonomios; i++){
         if(fscanf(entrada, "%lf", &f->monomios[i].coeficiente) != 1 ||
@@ -63,8 +62,7 @@ int leerFuncion(FILE *entrada, Funcion *f, double **punto){
         }
 
         for(int j = 0; j < f->numVariables; j++){
-            if(fscanf(entrada, "%d", &f->monomios[i].exponentes[j]) != 1
-            || f->monomios[i].exponentes[j] < 0){
+            if(fscanf(entrada, "%d", &f->monomios[i].exponentes[j]) != 1 || f->monomios[i].exponentes[j] < 0){
                 liberarFuncion(f);
                 return 0; 
             }
@@ -91,33 +89,31 @@ int leerFuncion(FILE *entrada, Funcion *f, double **punto){
 }
 
 void mostrarFuncion(const Funcion *f) {
-    if (f == NULL) {
+    if (f == NULL) 
         return;
-    }
+    
     int primero = 1;
+
     for (int i = 0; i < f->numMonomios; i++) {
         double coeficiente = f->monomios[i].coeficiente;
-        if (coeficiente == 0) {
+        if (coeficiente == 0) 
             continue;
-        }
-        if (coeficiente < 0) {
-            if (primero == 1) {
-                printf("-");
-            } else {
-                printf(" - ");
-            }
-            coeficiente = -coeficiente;
-        } else if (primero == 0) {
-            printf(" + ");
-        }
 
-        int tieneVariables = 0;
+    if (coeficiente < 0) {
+        printf("%s", primero ? "-" : " - ");
+        coeficiente = -coeficiente;
+    } else if (!primero)
+        printf(" + ");
+
+    int tieneVariables = 0;
+
         for (int j = 0; j < f->numVariables; j++) {
             if (f->monomios[i].exponentes[j] > 0) {
                 tieneVariables = 1;
                 break;
             }
         }
+
         if (coeficiente != 1 || tieneVariables == 0) 
             printf("%g", coeficiente);
         
@@ -133,9 +129,8 @@ void mostrarFuncion(const Funcion *f) {
         }
         primero = 0;
     }
-    if (primero == 1) {
+    if (primero == 1) 
         printf("0");
-    }
+
     printf("\n");
 }
-

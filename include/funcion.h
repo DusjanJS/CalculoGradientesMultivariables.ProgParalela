@@ -1,6 +1,5 @@
 #ifndef FUNCION_H
 #define FUNCION_H
-#include <stdint.h>
 #include <stdio.h>
 
 typedef struct{
@@ -14,6 +13,7 @@ typedef struct{
     Monomio *monomios;
 } Funcion;
 
+//Funcion
 int crearFuncion(Funcion *f, int numVariables, int numMonomios);
 void liberarFuncion(Funcion *f);
 int leerFuncion(FILE *entrada, Funcion *f, double **punto);

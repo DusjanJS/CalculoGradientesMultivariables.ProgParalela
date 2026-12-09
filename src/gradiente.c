@@ -7,11 +7,12 @@ void derivarMonomio(const Monomio *original, Monomio *derivado, int numVariables
     int exponente = original->exponentes[variable];
     if(exponente == 0){
         derivado->coeficiente = 0; 
-        for(int i=0; i < numVariables; i++){
+        for(int i=0; i < numVariables; i++)
             derivado->exponentes[i] = 0; 
-        }
-            return;
+        
+        return;
     }
+    
     derivado->coeficiente = original->coeficiente * exponente; 
     for(int i=0; i < numVariables; i++)
         derivado->exponentes[i] = original->exponentes[i];
@@ -20,15 +21,15 @@ void derivarMonomio(const Monomio *original, Monomio *derivado, int numVariables
 }
 
 int derivarFuncion(const Funcion *original, Funcion *derivada, int variable){
-    if(original == NULL || derivada == NULL){
+    if(original == NULL || derivada == NULL)
         return 0; 
-    }
-    if(variable < 0 || variable >= original->numVariables){
+    
+    if(variable < 0 || variable >= original->numVariables)
         return 0; 
-    }
-    if(crearFuncion(derivada, original->numVariables, original->numMonomios) == 0){
+    
+    if(crearFuncion(derivada, original->numVariables, original->numMonomios) == 0)
         return 0; 
-    }
+    
     for(int i = 0; i < original->numMonomios; i++){
         derivarMonomio(&original->monomios[i],
                        &derivada->monomios[i],
@@ -39,19 +40,16 @@ int derivarFuncion(const Funcion *original, Funcion *derivada, int variable){
 }
 
 int calcularGradiente(const Funcion *original, Funcion **gradiente){
-    if(original == NULL || gradiente == NULL){
+    if(original == NULL || gradiente == NULL)
         return 0;
-    }
 
-    if(original->numVariables <= 0){
-        return 0;
-    }
+    if(original->numVariables <= 0)
+        return 0; 
 
     *gradiente = calloc(original->numVariables, sizeof(Funcion));
 
-    if(*gradiente == NULL){
+    if(*gradiente == NULL)
         return 0;
-    }
 
     for(int i=0; i < original->numVariables; i++){
         if(derivarFuncion(original, &(*gradiente)[i], i) == 0){
@@ -64,30 +62,26 @@ int calcularGradiente(const Funcion *original, Funcion **gradiente){
 }
 
 void liberarGradiente(Funcion *gradiente, int numVariables){
-    if(gradiente == NULL){
+    if(gradiente == NULL)
         return;
-    }
 
-    for(int i=0; i<numVariables; i++){
+    for(int i=0; i<numVariables; i++)
         liberarFuncion(&gradiente[i]);
-    }
 
     free(gradiente);
 }
 
 double evaluarMonomio(const Monomio *m, int numVariables, const double *punto) {
 
-    if (m->coeficiente == 0) {
+    if (m->coeficiente == 0)
         return 0.0; 
-    }
 
     double resultado = m->coeficiente; 
 
     for (int i=0; i < numVariables; i++) {
         int exponente = m->exponentes[i]; 
-        if (exponente > 0) {
+        if (exponente > 0) 
             resultado *= pow(punto[i], exponente);
-        }
     }
 
     return resultado;     
@@ -97,24 +91,24 @@ double evaluarFuncion(const Funcion *f, const double *punto) {
 
     double resultado = 0.0;
 
-    for (int i=0; i < f->numMonomios; i++) {
+    for (int i=0; i < f->numMonomios; i++) 
         resultado += evaluarMonomio(&f->monomios[i], f->numVariables, punto);
-    }
+    
     return resultado; 
 }
 
 int evaluarGradiente(const Funcion *gradiente, int numVariables, const double *punto, double **resultado) {
-    if (gradiente == NULL || punto == NULL || resultado == NULL || numVariables <= 0) {
+    if (gradiente == NULL || punto == NULL || resultado == NULL || numVariables <= 0) 
         return 0; 
-    }
+    
     *resultado = calloc(numVariables, sizeof(double));
 
     if (resultado == NULL)
     return 0; 
 
-    for (int i = 0; i < numVariables; i++) {
+    for (int i = 0; i < numVariables; i++) 
         (*resultado)[i] = evaluarFuncion(&gradiente[i], punto);
-    }
+
     return 1; 
 }
 

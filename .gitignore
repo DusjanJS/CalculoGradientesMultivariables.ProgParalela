@@ -26,3 +26,16 @@ bin/
 # Archivos del sistema
 .DS_Store
 Thumbs.db
+
+# Ejecutables y archivos compilados
+*.exe
+*.o
+*.out
+
+# Datos generados para pruebas de rendimiento
+datos/prueba_*.txt
+!datos/prueba_refactorizacion.txt
+
+# Resultados experimentales temporales
+resultados/*
+!resultados/.gitkeep
