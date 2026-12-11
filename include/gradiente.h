@@ -19,5 +19,6 @@ int evaluarGradiente(const Funcion *gradiente, int numVariables, const double *p
 //tabla de potencias
 double *crearTablaPotencias(const double *punto, int numVariables);
 double evaluarFuncionConTabla(const Funcion *f, const double *punto, const double *potencias);
+double evaluarMonomioConTabla(const Monomio *m, int numVariables, const double *punto, const double *potencias);
 
 #endif

@@ -95,7 +95,7 @@ double *crearTablaPotencias(const double *punto, int numVariables) {
     return potencias;
 }
 
-static double evaluarMonomioConTabla(const Monomio *m, int numVariables, const double *punto, const double *potencias) {
+double evaluarMonomioConTabla(const Monomio *m, int numVariables, const double *punto, const double *potencias) {
     if (m->coeficiente == 0)
         return 0.0;
 
