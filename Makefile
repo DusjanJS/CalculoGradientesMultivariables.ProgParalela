@@ -23,7 +23,7 @@ compilar_generador: generador$(EXT)
 
 compilar_pruebas: test_gradiente$(EXT)
 
-compilar_pruebas: paralelo_omp$(EXT)
+compilar_paralelo: paralelo_omp$(EXT)
 
 secuencial$(EXT): $(COMUNES) $(CABECERAS) src/secuencial.c
 	$(CC) $(CFLAGS) $(OMPFLAGS) $(COMUNES) src/secuencial.c -o $@ $(LDLIBS)

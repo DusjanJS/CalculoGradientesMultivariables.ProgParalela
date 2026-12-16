@@ -156,7 +156,7 @@ int evaluarGradienteAnidado(const Funcion *gradiente, int numVariables, const do
     if(gradiente == NULL || punto == NULL || resultado == NULL || numVariables <= 0 || hilosVariables <= 0 || hilosMonomios <= 0)
         return 0;
 
-    *resultado = calloc(numVariables, sizeof(Funcion));
+    *resultado = calloc(numVariables, sizeof(double));
 
     if(*resultado == NULL)
         return 0;

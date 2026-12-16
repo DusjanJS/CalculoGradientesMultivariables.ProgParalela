@@ -1,42 +1,55 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include "funcion.h"
 #include <math.h>
 
 int crearFuncion(Funcion *f, int numVariables, int numMonomios){
     if(f == NULL || numVariables <= 0 || numMonomios <= 0)
         return 0; 
+
+    *f = (Funcion){0};
+
+    if((size_t)numMonomios > SIZE_MAX / sizeof(Monomio))
+        return 0;
+    
+    if((size_t)numMonomios > SIZE_MAX / sizeof(int) / numVariables)
+        return 0;
     
     f->numVariables = numVariables; 
     f->numMonomios = numMonomios;
+
     f->monomios = calloc(numMonomios, sizeof(Monomio));
+
+
     if (f->monomios == NULL){
         liberarFuncion(f);
         return 0;
     }
 
-    for(int i=0;i < numMonomios; i++){
-        f->monomios[i].exponentes = calloc(numVariables, sizeof(int));
-           if (f->monomios[i].exponentes == NULL) {
-                f->numMonomios = i;
-                liberarFuncion(f);
-                return 0;
-            }
-    }
-    return 1; 
+    f->bloqueExponentes = calloc((size_t)numMonomios * numVariables, sizeof(int));
 
+    if(f->bloqueExponentes == NULL){
+        liberarFuncion(f);
+        return 0;
+    }
+
+    for(int i=0;i < numMonomios; i++)
+        f->monomios[i].exponentes = f->bloqueExponentes + (size_t)i * numVariables;
+    
+    return 1; 
+    
 }
+
 
 void liberarFuncion(Funcion *f){
     if(f == NULL)
         return;
 
-    if(f->monomios != NULL){
-        for(int i =0; i < f->numMonomios; i++)
-            free(f->monomios[i].exponentes);
-        free(f->monomios);
-    }
+    free(f->bloqueExponentes);
+    free(f->monomios);
 
+    f->bloqueExponentes = NULL;
     f->monomios = NULL;
     f->numVariables = 0;
     f->numMonomios = 0;

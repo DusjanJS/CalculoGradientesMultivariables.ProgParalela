@@ -11,6 +11,7 @@ typedef struct{
     int numVariables;
     int numMonomios; 
     Monomio *monomios;
+    int *bloqueExponentes;
 } Funcion;
 
 //Funcion

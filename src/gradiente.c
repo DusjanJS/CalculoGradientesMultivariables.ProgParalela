@@ -1,22 +1,22 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include "gradiente.h"
 #include <math.h> 
 #define MAX_POTENCIA_TABLA 16
 
 void derivarMonomio(const Monomio *original, Monomio *derivado, int numVariables, int variable){
     int exponente = original->exponentes[variable];
+
     if(exponente == 0){
         derivado->coeficiente = 0; 
-        for(int i=0; i < numVariables; i++)
-            derivado->exponentes[i] = 0; 
+        memset(derivado->exponentes ,0, (size_t)numVariables * sizeof(int));
         
         return;
     }
     
     derivado->coeficiente = original->coeficiente * exponente; 
-    for(int i=0; i < numVariables; i++)
-        derivado->exponentes[i] = original->exponentes[i];
+    memcpy(derivado->exponentes, original->exponentes, (size_t)numVariables * sizeof(int));
     
     derivado->exponentes[variable]--;
 }
