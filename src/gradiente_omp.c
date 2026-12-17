@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <stdio.h>
 #include <omp.h>
 #include "gradiente_omp.h"
 
@@ -117,23 +118,89 @@ int calcularGradienteMonomios(const Funcion *original, Funcion **gradiente){
         return 0;
 
     int numVariables = original->numVariables;
+    int numMonomios = original->numMonomios;
     int hilos = omp_get_max_threads();
 
+    size_t paso = ((size_t)numVariables + 15) / 16 * 16;
+
     *gradiente = calloc(numVariables, sizeof(Funcion));
+    int *posiciones = calloc((size_t)hilos * paso, sizeof(int));
 
-    if(*gradiente == NULL)
-            return 0;
+    if(*gradiente == NULL || posiciones == NULL){
+        free(*gradiente);
+        free(posiciones);
+        *gradiente = NULL;
+        return 0;
+    }
 
-    for(int i = 0; i < numVariables; i++){
-        if(!derivarFuncionMonomios(original, &(*gradiente)[i], i, hilos)){
-            liberarGradiente(*gradiente, numVariables);
-            *gradiente = NULL;
-            return 0;
+    int error = 0;
+
+    #pragma omp parallel num_threads(hilos)
+    {
+        int id = omp_get_thread_num();
+        int numHilos = omp_get_num_threads();
+        int inicio = (int)((long long)numMonomios * id / numHilos);
+        int fin = (int)((long long)numMonomios * (id + 1) / numHilos);
+        int *propias = posiciones + (size_t)id*paso;
+
+        for(int i = inicio; i < fin; i++){
+            const Monomio *m = &original->monomios[i];
+
+            if(m->coeficiente == 0)
+                continue;
+            
+            for(int j = 0; j < numVariables; j++){
+                if(m->exponentes[j] != 0)
+                    propias[j]++;
+            }
         }
+
+        #pragma omp barrier
+
+        #pragma omp for schedule(static)
+        for(int j = 0; j < numVariables; j++){
+            int acumulado = 0;
+
+            for(int h = 0; h < numHilos; h++){
+                int cuenta = posiciones[(size_t)h * paso + j];
+                posiciones[(size_t)h * paso + j] = acumulado;
+                acumulado += cuenta;
+            }
+
+            if(!crearFuncion(&(*gradiente)[j], numVariables, acumulado)){
+                #pragma omp atomic write
+                error = 1;
+            }
+        }
+
+        if(!error){
+            for(int i = inicio; i < fin; i++){
+                const Monomio *m = &original->monomios[i];
+
+                if(m->coeficiente == 0)
+                    continue;
+
+                for(int j = 0; j < numVariables; j++){
+                    if(m->exponentes[j] != 0){
+                        derivarMonomio(m, &(*gradiente)[j].monomios[propias[j]], numVariables, j);
+                        propias[j]++;
+                    }
+                }
+            }
+        }
+    }
+
+    free(posiciones);
+
+    if(error){
+        liberarGradiente(*gradiente, numVariables);
+        *gradiente = NULL;
+        return 0;
     }
 
     return 1;
 }
+
 
 static double evaluarFuncionMonomios(const Funcion *f, const double *punto, const double *potencias, int hilos){
     double resultado = 0.0;
