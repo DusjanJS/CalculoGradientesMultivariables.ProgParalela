@@ -55,17 +55,61 @@ int evaluarGradienteVariables(const Funcion *gradiente, int numVariables, const 
 
 }         
 
+static int monomioContribuye(const Monomio *m, int variable){
+    return m->exponentes[variable] != 0 && m->coeficiente!= 0;
+}
+
 static int derivarFuncionMonomios(const Funcion *original, Funcion *derivada, int variable, int hilos){
-    if(!crearFuncion(derivada, original->numVariables, original->numMonomios)){
+    int numMonomios = original->numMonomios;
+    int numVariables = original->numVariables;
+
+    int *desplazamientos = calloc((size_t)hilos + 1, sizeof(int));
+    if(desplazamientos == NULL)
         return 0;
+    
+    int error = 0;
+
+    #pragma omp parallel num_threads(hilos)
+    {
+        int id = omp_get_thread_num();
+        int numHilos = omp_get_num_threads();
+        int inicio = (int)((long long)numMonomios * id/numHilos);
+        int fin = (int)((long long)numMonomios * (id + 1) / numHilos);
+
+        int validos = 0;
+        for(int i = inicio; i < fin; i++){
+            if(monomioContribuye(&original->monomios[i], variable))
+                validos++;
+        }
+
+        desplazamientos[id + 1] = validos;
+
+        #pragma omp barrier
+
+        #pragma omp single
+        {
+            for(int h = 0; h < numHilos; h++){
+                desplazamientos[h + 1] += desplazamientos[h];
+            }
+
+            if(!crearFuncion(derivada, numVariables, desplazamientos[numHilos]))
+                error = 1;
+        }
+
+        if(!error){
+            int posicion = desplazamientos[id];
+
+            for(int i = inicio; i < fin; i++){
+                if(monomioContribuye(&original->monomios[i], variable)){
+                    derivarMonomio(&original->monomios[i], &derivada->monomios[posicion], numVariables, variable);
+                    posicion++;
+                }
+            }
+        }
     }
 
-    #pragma omp parallel for schedule(static) num_threads(hilos)
-    for(int i = 0; i < original -> numMonomios; i++){
-        derivarMonomio(&original->monomios[i], &derivada->monomios[i], original->numVariables, variable);
-    }
-
-    return 1;
+    free(desplazamientos);
+    return !error;
 }
 
 int calcularGradienteMonomios(const Funcion *original, Funcion **gradiente){

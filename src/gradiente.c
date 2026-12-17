@@ -28,14 +28,23 @@ int derivarFuncion(const Funcion *original, Funcion *derivada, int variable){
     if(variable < 0 || variable >= original->numVariables)
         return 0; 
     
-    if(crearFuncion(derivada, original->numVariables, original->numMonomios) == 0)
-        return 0; 
+    int numMonomiosValidos = 0;
+
+    for(int i = 0; i < original->numMonomios; i++){
+        if(original->monomios[i].exponentes[variable] != 0 && original->monomios[i].coeficiente != 0)
+            numMonomiosValidos++;
+    }
+
+    if(!crearFuncion(derivada, original->numVariables, numMonomiosValidos))
+        return 0;
+
+    int posicion = 0;
     
     for(int i = 0; i < original->numMonomios; i++){
-        derivarMonomio(&original->monomios[i],
-                       &derivada->monomios[i],
-                       original->numVariables,
-                       variable);
+        if(original->monomios[i].exponentes[variable] != 0 && original->monomios[i].coeficiente != 0){
+            derivarMonomio(&original->monomios[i], &derivada->monomios[posicion], original->numVariables, variable);
+            posicion++;
+        }
     }
     return 1; 
 }

@@ -5,10 +5,17 @@
 #include <math.h>
 
 int crearFuncion(Funcion *f, int numVariables, int numMonomios){
-    if(f == NULL || numVariables <= 0 || numMonomios <= 0)
+    if(f == NULL || numVariables <= 0 || numMonomios < 0)
         return 0; 
 
     *f = (Funcion){0};
+
+
+    if(numMonomios == 0){
+        f->numVariables = numVariables;
+        return 1;
+    }
+
 
     if((size_t)numMonomios > SIZE_MAX / sizeof(Monomio))
         return 0;
@@ -63,6 +70,9 @@ int leerFuncion(FILE *entrada, Funcion *f, double **punto){
 
     if(fscanf(entrada, "%d %d", &numVariables, &numMonomios) != 2)
         return 0; 
+
+    if(numVariables <= 0 || numMonomios <= 0)
+        return 0;
     
     if(!crearFuncion(f, numVariables, numMonomios))
         return 0; 
